@@ -1,8 +1,8 @@
-# Supabase pausa los proyectos gratuitos tras 7 días sin actividad. Esta tarea hace una consulta mínima cada 3 días.
+# Supabase pausa los proyectos gratuitos tras 7 días sin actividad. Esta tarea hace una consulta mínima una vez por día (cada 3 días no alcanzó: se pausó en diciembre de 2026).
 name: Mantener activa la base
 on:
   schedule:
-    - cron: '17 12 */3 * *'
+    - cron: '17 12 * * *'
   workflow_dispatch:
 
 jobs:

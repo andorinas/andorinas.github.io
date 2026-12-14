@@ -59,7 +59,7 @@ Tiempo estimado: 20 minutos. Conviene crear las cuentas con un email de **Andori
 ## Mantenimiento
 
 * **Cambios en la app**: se publican solos al subir a la rama `main`.
-* **Base activa**: Supabase gratis pausa el proyecto tras 7 días sin uso. La tarea *Mantener activa la base* (pestaña Actions) la consulta cada 3 días. GitHub desactiva tareas programadas en repositorios sin actividad por 60 días: si pasa, reactivala desde Actions. Si el proyecto llega a pausarse, se reactiva desde el panel de Supabase sin perder datos.
+* **Base activa**: Supabase gratis pausa el proyecto tras 7 días sin uso. La tarea *Mantener activa la base* (pestaña Actions) la consulta una vez por día; baja el riesgo de pausa pero no lo garantiza (el plan Pro sí la evita). GitHub desactiva tareas programadas en repositorios sin actividad por 60 días: si pasa, reactivala desde Actions. Si el proyecto llega a pausarse, se reactiva desde el panel de Supabase sin perder datos.
 * **Respaldo**: *Usuarios → Descargar copia de seguridad* (al menos una vez por semana, guardarla fuera de Supabase).
 * **Límites del plan gratis de Supabase** (sujetos a cambios): 500 MB de base y 1 GB de archivos. Para una constructora alcanza para años de movimientos; las fotos son lo que más ocupa.
 * **Emails de Supabase** (confirmación y recuperación de contraseña): el servicio gratuito envía pocos por hora. Si hace falta más, se configura un SMTP propio en *Authentication → Emails*.

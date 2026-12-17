@@ -86,7 +86,7 @@ const cerrar = async () => { await js(`(document.querySelector('.sheet [aria-lab
 async function foto(nombre, { selector, margen = 12, completa = false, alto } = {}) {
   let previo;
   if (alto) { previo = await js('({ w: innerWidth, h: innerHeight })'); await cdp('Emulation.setDeviceMetricsOverride', { width: previo.w, height: alto, deviceScaleFactor: 2, mobile: previo.w < 600 }); await espera(700); }
-  await js(`(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('localhost')) n.nodeValue = n.nodeValue.replace(/http:\\/\\/localhost:\\d+\\/(\\?demo=\\w+)?/g, 'https://andorinas.github.io/'); return true; })()`);
+  await js(`(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('localhost')) n.nodeValue = n.nodeValue.replace(/http:\\/\\/localhost:\\d+\\/(\\?demo=\\w+)?/g, 'https://controlar.andorinas.com.ar/'); return true; })()`);
   await espera(500);
   let clip;
   if (selector) {

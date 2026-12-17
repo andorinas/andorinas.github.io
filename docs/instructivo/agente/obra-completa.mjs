@@ -31,7 +31,7 @@ const CELULAR = () => pantalla(390, 844, true);
 async function cuadro(nombre, { hoja = false } = {}) {
   await espera(450);
   // Para el video: sin avisos sueltos del paso anterior y con la dirección real de la app en los textos.
-  await js(`(document.querySelectorAll('.toasts .toast').forEach((t) => { t.style.display = 'none'; }), (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('localhost')) n.nodeValue = n.nodeValue.replace(/http:\\/\\/localhost:\\d+\\/(\\?demo=\\w+)?/g, 'https://andorinas.github.io/'); return true; })())`);
+  await js(`(document.querySelectorAll('.toasts .toast').forEach((t) => { t.style.display = 'none'; }), (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('localhost')) n.nodeValue = n.nodeValue.replace(/http:\\/\\/localhost:\\d+\\/(\\?demo=\\w+)?/g, 'https://controlar.andorinas.com.ar/'); return true; })())`);
   let clip;
   if (hoja) {
     const prev = await js('({ w: innerWidth, h: innerHeight })');

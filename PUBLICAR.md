@@ -1,6 +1,6 @@
 # Publicar ControlAr (GitHub Pages + Supabase, gratis y sin tarjeta)
 
-> **Instalación actual:** la app está en **https://andorinas.github.io**, publicada desde el repositorio `andorinas/andorinas.github.io` (organización de GitHub **andorinas**). Esta guía queda como referencia para una instalación nueva.
+> **Instalación actual:** la app está en **https://www.andorinas.com.ar/controlar**, que redirige a **https://controlar.andorinas.com.ar**, publicada desde el repositorio `andorinas/andorinas.github.io` (organización de GitHub **andorinas**). Esta guía queda como referencia para una instalación nueva.
 
 ## Dónde está todo (titularidad y respaldos)
 
@@ -9,10 +9,12 @@
 | Código y publicación de la app | GitHub, organización **andorinas** → `andorinas/andorinas.github.io` | andorinaslp@gmail.com (empresa) y pablojab@gmail.com |
 | Base de datos, usuarios y archivos | Supabase, organización **Andorinas** → proyecto `controlar` (São Paulo) | andorinaslp@gmail.com (empresa) y pablojab@gmail.com |
 | Copias de seguridad | GitHub, repositorio **privado** `andorinas/respaldos` | los mismos dueños de la organización |
+| Dirección de la app | Hosting de andorinas.com.ar (cPanel): registro DNS `controlar` (CNAME a `andorinas.github.io`) y carpeta `public_html/controlar` que redirige | quien administra el hosting de Andorinas |
 
 * **Copia automática** todos los lunes a las 3:00 (Argentina): base de datos completa, usuarios, fotos y comprobantes. Cada semana queda en el historial, así que se puede volver a cualquier fecha. Para hacer una en el momento: `andorinas/respaldos` → Actions → *Copia de seguridad semanal* → **Run workflow**. Si falla, GitHub avisa por email. La guía para restaurar está en el README de ese repositorio.
 * La copia usa dos secretos guardados en GitHub (`SUPABASE_DB_PASSWORD` y `SUPABASE_SECRET_KEY`, la clave "respaldos" de Supabase). Si se cambia la contraseña de la base o se renueva esa clave, hay que actualizarlos ahí.
 * La empresa (andorinaslp@gmail.com) es dueña en las dos organizaciones; conviene que siempre haya **dos dueños**, para no perder el acceso si una cuenta queda bloqueada.
+* **Dirección propia:** `controlar.andorinas.com.ar` está cargado como dominio en GitHub → `andorinas/andorinas.github.io` → Settings → Pages, con *Enforce HTTPS*. La dirección vieja `andorinas.github.io` redirige sola a la nueva. `www.andorinas.com.ar/controlar` es una carpeta del hosting (`public_html/controlar`, con un `.htaccess` y un `index.html`) que redirige a la app sin tocar el WordPress del sitio; para quitarla alcanza con borrar esa carpeta. En Supabase → Authentication → URL Configuration, la Site URL es `https://controlar.andorinas.com.ar/` y las dos direcciones figuran en Redirect URLs.
 * Contraseñas: nunca se escriben en este repositorio ni en el de respaldos. Guardarlas en un gestor de contraseñas de la empresa.
 
 Tiempo estimado: 20 minutos. Conviene crear las cuentas con un email de **Andorinas**, así la empresa queda como dueña de la app y de sus datos.

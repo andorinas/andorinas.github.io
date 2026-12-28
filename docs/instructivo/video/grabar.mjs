@@ -1,5 +1,5 @@
 // Genera los videos narrados del instructivo: voz (Windows, Microsoft Laura) + capturas → MP4 grabado con Edge sin ventana.
-// Uso: node docs/instructivo/video/grabar.mjs [empresa|gremios] [--prueba]
+// Uso: node docs/instructivo/video/grabar.mjs [empresa|gremios] [--prueba] [--kbps=2400]  (kbps: calidad del video, por defecto 3500)
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -94,7 +94,8 @@ try {
   for (const v of videos) {
     const destino = path.join(SALIDA, v.archivo + '.mp4');
     fs.rmSync(destino, { force: true });
-    await pagina('Page.navigate', { url: pathToFileURL(path.join(DIR, 'render.html')).href });
+    const kbps = (process.argv.find((a) => a.startsWith('--kbps=')) || '').slice(7);
+    await pagina('Page.navigate', { url: pathToFileURL(path.join(DIR, 'render.html')).href + (kbps ? `?kbps=${kbps}` : '') });
     await espera(1500);
     await evaluar(`window.__iniciar(${JSON.stringify(v)}).catch((e) => { window.__error = e.message; }), true`);
     let ultimo = -1;

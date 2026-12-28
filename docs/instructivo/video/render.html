@@ -144,7 +144,7 @@ window.__iniciar = async (video) => {
   const mime = tipos.find((m) => MediaRecorder.isTypeSupported(m));
   const flujo = cv.captureStream(30);
   destino.stream.getAudioTracks().forEach((t) => flujo.addTrack(t));
-  const rec = new MediaRecorder(flujo, { mimeType: mime, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 });
+  const rec = new MediaRecorder(flujo, { mimeType: mime, videoBitsPerSecond: (Number(new URLSearchParams(location.search).get('kbps')) || 3500) * 1000, audioBitsPerSecond: 128000 });
   const partes = []; rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
 
   if (actx.state !== 'running') await actx.resume();

@@ -60,13 +60,13 @@ export async function armarPdfFirmado(bytesOriginal, c) {
   texto('Constancia de firma electrónica', { f: B, tam: 20, sep: 8 });
   texto(`${c.tipo === 'adenda' ? 'Adenda' : 'Contrato'} n.º ${c.id} · Obra: ${c.obra || ''}`, { tam: 11, color: NAVY, sep: 14 });
 
-  pag.drawRectangle({ x: X, y: y - 78, width: ANCHO, height: 88, color: FONDO });
+  pag.drawRectangle({ x: X, y: y - 62, width: ANCHO, height: 74, color: FONDO });
   y -= 6;
   dato('Documento', c.titulo);
   dato('Archivo', `${c.nombre_archivo || ''} (páginas 1 a ${paginasOriginal} de este PDF)`);
   dato('Huella SHA-256', c.huella, { f: M, tam: 8 });
   dato('Estado', c.estado === 'firmado' ? 'Firmado por las dos partes' : c.estado === 'firmado_empresa' ? 'Firmado por la empresa; falta la firma del cliente' : 'Sin firmas');
-  y -= 18;
+  y -= 26;
 
   const firmas = c.firmas || [];
   for (const parte of ['empresa', 'cliente']) {

@@ -260,5 +260,65 @@ await paso('A0-gremio', async () => {
   await abrir('gremio', '#/', 1280, 800); await espera(1500); await foto('A5-gremio-escritorio');
 });
 
+// ── Contratos con firma (cliente) ─────────────────────────────────────────
+// Dibuja una firma en el lienzo con eventos de puntero, como lo haría el dedo.
+const FIRMAR = `(() => { const c = raiz().querySelector('.firma-lienzo'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect();
+  const ev = (t, x, y) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: r.left + x * r.width, clientY: r.top + y * r.height, pointerId: 7, pointerType: 'touch', isPrimary: true }));
+  const trazo = (pts) => { ev('pointerdown', ...pts[0]); pts.slice(1).forEach((p) => ev('pointermove', ...p)); ev('pointerup', ...pts[pts.length - 1]); };
+  const n = 90; trazo(Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return [0.1 + 0.62 * t + 0.035 * Math.sin(t * 26), 0.55 - 0.22 * Math.sin(t * 13) * (1 - 0.5 * t) - 0.08 * Math.cos(t * 26)]; }));
+  trazo(Array.from({ length: 30 }, (_, i) => [0.18 + 0.66 * (i / 29), 0.8 - 0.06 * (i / 29)]));
+  return true; })()`;
+// La empresa firma "por detrás" (desde la base de la demo) para que el cliente tenga el contrato listo para firmar.
+const EMPRESA_FIRMA = `(async () => { const d = window.__demo; const adm = d.clienteDe(d.usuarios.admin.id);
+  const [c] = await adm.rpc('contratos_obra', { p_obra: 1 }); if (c.estado !== 'borrador') return true;
+  const cv = document.createElement('canvas'); cv.width = 600; cv.height = 200; const x = cv.getContext('2d'); x.lineWidth = 3.2; x.lineCap = 'round'; x.strokeStyle = '#141417';
+  x.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 80; const px = 60 + 420 * t, py = 110 - 45 * Math.sin(t * 11) * (1 - 0.4 * t); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+  await adm.rpc('firmar_contrato_empresa', { p_id: c.id, p: { nombre: 'Laura Gómez', dni: '25111222', firma: cv.toDataURL('image/png'), huella: c.huella } });
+  location.hash = '#/ayuda'; await new Promise((r) => setTimeout(r, 400)); location.hash = '#/'; return true; })()`;
+await paso('K-contratos', async () => {
+  await abrir('cliente', '#/', 1280, 860); await espera(2500);
+  await js(EMPRESA_FIRMA); await js(`hasta(() => hay('para firmar'))`); await espera(2500);
+  await foto('K1-cliente-aviso');
+  await js(`clic('Ver y firmar')`); await js(`hasta(() => hay('Falta la firma del cliente'))`); await espera(600);
+  await foto('K2-cliente-contratos');
+  await js(`clic('✍ Firmar')`); await js(`hasta(() => hay('Abrir y leer'))`); await espera(800);
+  await foto('K3-cliente-firmar', HOJA);
+  await js(`(raiz().querySelector('input[type=checkbox]').click(), true)`);
+  await js(`llenar('Nombre y apellido', 'Juana Fernández')`); await js(`llenar('DNI', '30123456')`); await js(FIRMAR); await espera(600);
+  await foto('K4-cliente-firma-lista', HOJA);
+  await js(`clic('Enviarme el código')`); await js(`hasta(() => hay('Código que te llegó'))`); await espera(500);
+  await js(`llenar('Código que te llegó', '483915')`); await espera(500);
+  await foto('K5-cliente-codigo', HOJA);
+  await js(`llenar('Código que te llegó', '123456')`); await js(`clic('Confirmar y firmar')`);
+  await js(`hasta(() => hay('Firmado por las dos partes'))`); await espera(2500);
+  await foto('K6-cliente-firmado');
+  // Hoja de constancia del PDF firmado, mostrada como imagen
+  await js(`(async () => { const d = await import('/src/datos.js'); const [c] = await d.listarContratos(1); const { bytes } = await d.bajarContrato(c);
+    const { armarPdfFirmado } = await import('/src/constancia.js'); const out = await armarPdfFirmado(bytes, c);
+    window.__pdf = URL.createObjectURL(new Blob([out], { type: 'application/pdf' })); return true; })()`);
+  // Se dibuja la última página con pdf.js (el visor de PDF de Edge sin ventana no la muestra entera)
+  await tam(900, 1180);
+  await js(`(async () => { const pdfjs = await import('/@fs/C:/Users/pablo/OneDrive/Escritorio/ControlAr/node_modules/pdfjs-dist/build/pdf.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = '/@fs/C:/Users/pablo/OneDrive/Escritorio/ControlAr/node_modules/pdfjs-dist/build/pdf.worker.mjs';
+    const doc = await pdfjs.getDocument(window.__pdf).promise; const pag = await doc.getPage(doc.numPages); const vp = pag.getViewport({ scale: 2.4 });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pag.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#fff'; c.style.cssText = 'width:900px;display:block'; c.id = 'constancia'; document.body.append(c); return true; })()`);
+  await espera(800); await foto('K7-constancia', { selector: '#constancia', margen: 0 });
+  // El mail con el código (plantilla real, con un código de ejemplo)
+  await tam(640, 600);
+  await js(`(async () => { const h = (await (await fetch('/@fs/C:/Users/pablo/OneDrive/Escritorio/ControlAr/supabase/emails/codigo.html')).text()).replaceAll('{{ .Token }}', '483915');
+    window.__app = location.href; document.open(); document.write(h); document.close(); await new Promise((r) => setTimeout(r, 2500)); return true; })()`);
+  await foto('K5b-mail-codigo', { completa: true });
+  // En el celular (antes, una página en blanco: si no, el navegador sólo cambia el # y no recarga)
+  await cdp('Page.navigate', { url: 'about:blank' }); await espera(500);
+  await abrir('cliente', '#/', 390, 844, true); await espera(2500);
+  await js(EMPRESA_FIRMA); await js(`hasta(() => hay('para firmar'))`); await espera(2500);
+  await foto('K8-cliente-celular-aviso');
+  await js(`clic('Ver y firmar')`); await espera(800); await js(`clic('✍ Firmar')`); await js(`hasta(() => hay('Abrir y leer'))`); await espera(800);
+  await js(`(raiz().querySelector('input[type=checkbox]').click(), true)`);
+  await js(`llenar('Nombre y apellido', 'Juana Fernández')`); await js(`llenar('DNI', '30123456')`); await js(FIRMAR); await espera(600);
+  await js(`(raiz().querySelector('.firma-lienzo').scrollIntoView({ block: 'center' }), true)`); await espera(500);
+  await foto('K9-cliente-celular-firma');
+});
+
 ws.close(); spawn('taskkill', ['/PID', String(edge.pid), '/T', '/F'], { stdio: 'ignore' });
 setTimeout(() => process.exit(0), 300);

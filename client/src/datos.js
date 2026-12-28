@@ -558,6 +558,8 @@ export const MATERIAL_AYUDA = [
     texto: 'Informar el avance con fotos y hacer reclamos desde el celular.' },
   { ruta: 'clientes/video-clientes.mp4', perfil: 'clientes', tipo: 'video', titulo: 'Guía para clientes',
     texto: 'Seguir tu obra: avance, cronograma, clima, novedades, fotos, documentos, informe mensual y consultas.' },
+  { ruta: 'clientes/video-contratos.mp4', perfil: 'clientes', tipo: 'video', titulo: 'Cómo firmar tu contrato',
+    texto: 'Leer el contrato o la adenda, firmarlo con el dedo o el mouse, confirmar con el código que llega por email y descargar la copia firmada.' },
 ];
 const PERFILES_AYUDA = { admin: ['empresa', 'gremios', 'clientes'], encargado: ['empresa', 'gremios', 'clientes'], gremio: ['gremios'], cliente: ['clientes'] };
 

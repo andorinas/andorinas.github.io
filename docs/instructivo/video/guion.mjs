@@ -147,12 +147,42 @@ export const VIDEOS = [
         texto: 'Listo. Con ControlAr seguís tu obra de cerca, cuando quieras. Ante cualquier duda, hacé una consulta desde la app.' },
     ],
   },
+  {
+    // Firma de contratos y adendas por el cliente (capturas K* de capturas.mjs, paso K-contratos).
+    archivo: 'ControlAr-video-contratos-clientes',
+    titulo: 'ControlAr · Cómo firmar tu contrato',
+    escenas: [
+      { tipo: 'portada', titulo: 'Cómo firmar tu contrato', sub: 'Firma electrónica desde el celular o la computadora',
+        texto: 'En este video vas a ver cómo firmar el contrato de tu obra, o una adenda, desde ControlAr. No hace falta imprimir ni escanear nada. Las pantallas son de una obra de ejemplo.' },
+      { titulo: 'El aviso', imgs: ['K1-cliente-aviso'], foco: [T(0.5, 0.18, 1.7)],
+        texto: 'Cuando Andorinas te envía un contrato, al entrar a la app ves este aviso. Primero firma la empresa, y después te toca a vos. Tocá Ver y firmar.' },
+      { titulo: 'Tus contratos', imgs: ['K2-cliente-contratos'],
+        texto: 'En la pestaña Contratos ves cada documento con su estado. Este dice: falta la firma del cliente. Tocá Firmar.' },
+      { titulo: 'Leé el contrato', imgs: ['K3-cliente-firmar'],
+        texto: 'Tocá Abrir y leer el contrato, y leelo completo. Cuando termines, tildá la casilla: leí el documento completo y acepto sus términos.' },
+      { titulo: 'Tus datos y tu firma', imgs: ['K4-cliente-firma-lista'],
+        texto: 'Escribí tu nombre y apellido, y tu DNI, sólo los números. Después firmá dentro del recuadro, con el dedo o con el mouse. Si no te gustó, tocá Borrar y volver a firmar. Cuando esté lista, tocá Enviarme el código.' },
+      { titulo: 'El código por email', imgs: ['K5b-mail-codigo', 'K5-cliente-codigo'],
+        texto: 'Te llega un mail de ControlAr con un código de seis números. Si no lo ves, revisá Spam o Promociones. Escribilo en la app y tocá Confirmar y firmar. El código sirve una sola vez.' },
+      { titulo: '¡Firmado!', imgs: ['K6-cliente-firmado'],
+        texto: 'Listo: el contrato queda firmado por las dos partes, con la fecha de cada firma. Desde acá podés ver el original, o descargar la copia firmada.' },
+      { titulo: 'La copia firmada', imgs: ['K7-constancia'], foco: [T(0.5, 0.3, 1.5), T(0.5, 0.62, 1.5)],
+        texto: 'La copia firmada es el contrato original, con una hoja final de constancia: quién firmó, cuándo, cómo confirmó su identidad, y las dos firmas. Guardala junto con tus papeles de la obra.' },
+      { titulo: 'En el celular', imgs: ['K8-cliente-celular-aviso', 'K9-cliente-celular-firma'],
+        texto: 'Desde el celular es igual, y firmar con el dedo es todavía más cómodo.' },
+      { titulo: 'Es seguro', imgs: ['K6-cliente-firmado'], foco: [T(0.3, 0.3, 1.6)],
+        texto: 'Una vez firmado, el contrato no se puede cambiar. Si hace falta modificar algo, Andorinas te envía una adenda, que se firma de la misma manera.' },
+      { tipo: 'portada', titulo: '¡Listo!', sub: 'Ante cualquier duda, consultá con Andorinas',
+        texto: 'Eso es todo. Si tenés dudas sobre el contrato, hacé una consulta desde la app antes de firmar.' },
+    ],
+  },
 ];
 
 // Cómo se pronuncian algunas palabras (sólo para la voz; el subtítulo muestra el texto original).
 export const PRONUNCIA = [
   [/andorinas\.github\.io/g, 'andorinas punto guit jab punto í o'],
   [/\bBNA\b/g, 'be ene a'],
+  [/\bDNI\b/g, 'de ene i'],
   [/\bPDF\b/g, 'pe de efe'],
   [/\bExcel\b/g, 'éxcel'],
   [/\bWhatsApp\b/g, 'guasap'],

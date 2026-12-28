@@ -39,6 +39,8 @@ const sesion = () => (actual ? { user: actual, access_token: 'demo' } : null);
 const ejecutar = (uid, fn) => pg.transaction(async (tx) => {
   await tx.exec(uid ? 'set local role authenticated' : 'set local role anon');
   await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [uid || '']);
+  // Como el token de Supabase: 'amr' registra si la sesión se confirmó con un código enviado por email.
+  if (uid && actual?.id === uid && actual.otp) await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: uid, amr: [{ method: 'otp', timestamp: actual.otp }] })]);
   return fn(tx);
 });
 const valor = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v);
@@ -155,6 +157,14 @@ export const supabase = {
       return { data: { session: null, user: { id, email } }, error: null };
     },
     resetPasswordForEmail: async () => ({ data: {}, error: null }),
+    // Código por email simulado: en la demo siempre es 123456.
+    signInWithOtp: async ({ email }) => { console.info('[demo] código para', email, '→ 123456'); return { data: {}, error: null }; },
+    verifyOtp: async ({ token }) => {
+      if (token !== '123456') return { data: null, error: { message: 'Token has expired or is invalid' } };
+      actual = { ...actual, otp: Math.floor(Date.now() / 1000) };
+      setTimeout(() => emitir('SIGNED_IN'), 0);
+      return { data: { session: sesion() }, error: null };
+    },
     updateUser: async () => ({ data: {}, error: null }),
     signOut: async (opt = {}) => {
       if (opt.scope === 'others') return { error: null };
@@ -173,6 +183,12 @@ export const supabase = {
         const r = await res(ejecutar(actual?.id, async (tx) => (await tx.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, ruta])).rows));
         if (r.error || !r.data.length || !archivos.has(ruta)) return { data: null, error: { message: 'Object not found' } };
         return { data: { signedUrl: urlDe(ruta) }, error: null };
+      },
+      download: async (ruta) => {
+        await listo;
+        const r = await res(ejecutar(actual?.id, async (tx) => (await tx.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, ruta])).rows));
+        if (r.error || !r.data.length || !archivos.has(ruta)) return { data: null, error: { message: 'Object not found' } };
+        return { data: archivos.get(ruta), error: null };
       },
       createSignedUrls: async (rutas) => ({ data: rutas.map((r) => ({ path: r, signedUrl: urlDe(r), error: null })), error: null }),
       remove: async (rutas) => { rutas.forEach((r) => archivos.delete(r)); return { data: [], error: null }; },

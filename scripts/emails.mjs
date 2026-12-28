@@ -64,6 +64,19 @@ export const PLANTILLAS = {
     despues: ['Hasta que lo confirmes, seguís entrando con tu email de siempre.'],
     nota: 'Si no pediste este cambio, avisanos respondiendo este mail.',
   },
+  // Código para firmar contratos (la app lo pide con signInWithOtp): muestra el código, sin botón.
+  codigo: {
+    panel: 'Magic Link',
+    asunto: 'Tu código para firmar en ControlAr',
+    titulo: 'Tu código de firma',
+    codigo: true,
+    parrafos: [
+      'Estás por firmar un documento de tu obra en <strong>ControlAr</strong>.',
+      'Escribí este código en la app para confirmar que sos vos:',
+    ],
+    despues: ['El código vence en <strong>1 hora</strong> y sirve una sola vez.'],
+    nota: 'Si no estás firmando nada en ControlAr, ignorá este mensaje y avisanos respondiendo este mail.',
+  },
 };
 
 function html(p) {
@@ -92,19 +105,20 @@ function html(p) {
         <h1 style="margin:0 0 18px;font-size:24px;line-height:1.25;color:${C.tinta};font-weight:800">${p.titulo}</h1>
         ${p.parrafos.map(parrafo).join('\n        ')}
       </td></tr>
-      <tr><td align="left" style="padding:6px 28px 22px">
+      <tr><td align="left" style="padding:6px 28px 22px">${p.codigo ? `
+        <p style="margin:0;display:inline-block;padding:16px 26px;background:${C.claro};border-radius:10px;font-size:32px;letter-spacing:.3em;font-weight:800;color:${C.tinta};font-family:Consolas,'Courier New',monospace">{{ .Token }}</p>` : `
         <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:${C.tinta}">
           <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 26px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;font-family:${FUENTE}">${p.boton}</a>
-        </td></tr></table>
+        </td></tr></table>`}
       </td></tr>
       <tr><td style="padding:0 28px 8px">
         ${p.despues.map(parrafo).join('\n        ')}
         <p style="margin:18px 0 0;padding:14px 16px;background:${C.claro};border-radius:10px;font-size:13px;line-height:1.5;color:${C.gris}">${p.nota}</p>
       </td></tr>
-      <tr><td style="padding:18px 28px 26px">
+${p.codigo ? '<tr><td style="padding:0 0 18px"></td></tr>' : `      <tr><td style="padding:18px 28px 26px">
         <p style="margin:0;font-size:12px;line-height:1.5;color:${C.gris}">¿El botón no funciona? Copiá este enlace en el navegador:<br>
         <a href="{{ .ConfirmationURL }}" style="color:${C.navy};word-break:break-all">{{ .ConfirmationURL }}</a></p>
-      </td></tr>
+      </td></tr>`}
     </table>
     <p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:${C.gris};text-align:center;font-family:${FUENTE}">
       <strong style="color:${C.tinta}">Andorinas · Ingeniería &amp; Construcción</strong><br>
@@ -138,7 +152,7 @@ if (i > 0) {
   const dir = process.argv[i + 1]; fs.mkdirSync(dir, { recursive: true });
   for (const [nombre, p] of Object.entries(PLANTILLAS)) {
     const ej = html(p).replaceAll('{{ .ConfirmationURL }}', 'https://srrpqyxyozqwstfqbjiw.supabase.co/auth/v1/verify?token=ejemplo&type=signup&redirect_to=https://andorinas.github.io/')
-      .replaceAll('{{ .Email }}', 'familia.benitez@ejemplo.com').replaceAll('{{ .NewEmail }}', 'benitez.casa@ejemplo.com');
+      .replaceAll('{{ .Token }}', '483915').replaceAll('{{ .Email }}', 'familia.benitez@ejemplo.com').replaceAll('{{ .NewEmail }}', 'benitez.casa@ejemplo.com');
     fs.writeFileSync(path.join(dir, `${nombre}.html`), ej);
   }
   console.log('Muestras en', dir);

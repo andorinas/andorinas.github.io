@@ -28,6 +28,7 @@ import ClienteApp from './pages/ClienteApp.jsx';
 import Diario from './pages/Diario.jsx';
 import VistaCliente from './pages/VistaCliente.jsx';
 import Documentos from './pages/Documentos.jsx';
+import Contratos from './pages/Contratos.jsx';
 import Ayuda from './pages/Ayuda.jsx';
 
 function Toasts({ items }) {
@@ -181,6 +182,7 @@ function App() {
                   <Route path="reclamos" element={<Reclamos />} />
                   <Route path="diario" element={<Diario />} />
                   <Route path="documentos" element={<Documentos />} />
+                  <Route path="contratos" element={<Contratos />} />
                   <Route path="cliente" element={<VistaCliente />} />
                   <Route path="configuracion" element={user.rol === 'admin' ? <Configuracion /> : <Navigate to=".." />} />
                 </Route>

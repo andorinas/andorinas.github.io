@@ -250,6 +250,23 @@ export async function sembrar({ pg, clienteDe }) {
   // Consulta del cliente y respuesta de la empresa
   const cq = await cliente.rpc('crear_reclamo', { p_obra: obra, p: { titulo: '¿Cuándo colocan las aberturas?', descripcion: 'Queremos saber para coordinar la mudanza.' } });
   await admin.rpc('responder_reclamo', { p_reclamo: cq.id, p: { texto: 'Las aberturas están pedidas; calculamos colocarlas en la segunda quincena de diciembre.', estado: 'en_curso' } });
+  // Contrato de obra en PDF, listo para que firme la empresa (ficticio)
+  const { PDFDocument, StandardFonts } = await import('pdf-lib');
+  const pdfC = await PDFDocument.create(); const fuente = await pdfC.embedFont(StandardFonts.Helvetica);
+  const clausulas = ['PRIMERA: Objeto. Construcción de una vivienda unifamiliar en Calle 14 nº 1234, City Bell.', 'SEGUNDA: Plazo. Doce meses desde el acta de inicio.',
+    'TERCERA: Precio. El indicado en el presupuesto anexo, ajustable según la cláusula cuarta.', 'CUARTA: Forma de pago. Anticipo y certificados mensuales de avance.',
+    'QUINTA: Firma electrónica. Las partes aceptan firmar este contrato y sus adendas en forma electrónica mediante ControlAr.'];
+  for (let i = 0; i < 2; i++) {
+    const p = pdfC.addPage([595, 842]);
+    p.drawText(i ? 'CONTRATO DE OBRA (continuación)' : 'CONTRATO DE OBRA – Casa Los Aromos', { x: 60, y: 770, size: 16, font: fuente });
+    clausulas.slice(i * 3, i * 3 + 3).forEach((t, j) => p.drawText(t, { x: 60, y: 720 - j * 30, size: 10, font: fuente }));
+  }
+  const bytes = await pdfC.save();
+  const hex = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const rutaPdf = `obra-${obra}/contrato-demo.pdf`;
+  await admin.subir(rutaPdf, new Blob([bytes], { type: 'application/pdf' }));
+  const adjC = await admin.rpc('registrar_adjunto', { p_obra: obra, p_ruta: rutaPdf, p_nombre: 'contrato-casa-los-aromos.pdf', p_mime: 'application/pdf', p_tamano: bytes.length });
+  await admin.rpc('crear_contrato', { p_obra: obra, p: { adjunto_id: adjC, tipo: 'contrato', titulo: 'Contrato de obra', huella: hex } });
 
   return usuarios;
 }

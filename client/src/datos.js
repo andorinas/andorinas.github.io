@@ -578,3 +578,57 @@ export async function subirAyuda(ruta, archivo) {
   if (archivo.size > 50 * 1024 * 1024) throw new ApiError(400, 'El archivo supera 50 MB');
   chk(await supabase.storage.from('ayuda').upload(ruta, archivo, { upsert: true, contentType: tipo, cacheControl: '3600' }));
 }
+
+// ── Contratos y adendas con firma electrónica (migración 014) ───────────────
+// La huella SHA-256 identifica el PDF: se calcula al subirlo y otra vez sobre el archivo que abre cada firmante.
+export const ESTADO_CONTRATO = { borrador: 'Falta la firma de la empresa', firmado_empresa: 'Falta la firma del cliente', firmado: 'Firmado por las dos partes', anulado: 'Anulado' };
+export const TIPO_CONTRATO = { contrato: 'Contrato', adenda: 'Adenda' };
+
+export async function huella(bytes) {
+  if (!globalThis.crypto?.subtle) throw new ApiError(400, 'Este navegador no permite firmar. Probá con Chrome, Edge o Safari actualizados.');
+  const h = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+export const listarContratos = (obraId) => rpc('contratos_obra', { p_obra: Number(obraId) });
+
+export async function crearContrato(obraId, { archivo, tipo, titulo }) {
+  if (!archivo) throw new ApiError(400, 'Elegí el PDF del contrato');
+  if (archivo.type !== 'application/pdf') throw new ApiError(400, 'El contrato tiene que ser un PDF');
+  const h = await huella(await archivo.arrayBuffer());
+  const adj = await subirAdjunto(obraId, archivo);
+  return rpc('crear_contrato', { p_obra: Number(obraId), p: { adjunto_id: adj.id, tipo, titulo, huella: h } });
+}
+
+/** Descarga el PDF original y verifica que sea el mismo que se subió. Devuelve { bytes, huella }. */
+export async function bajarContrato(c) {
+  const blob = chk(await supabase.storage.from('adjuntos').download(c.ruta));
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const h = await huella(bytes);
+  if (h !== c.huella) throw new ApiError(400, 'El archivo guardado no coincide con la huella del contrato. Avisale a Andorinas.');
+  return { bytes, huella: h };
+}
+
+export const firmarContratoEmpresa = (id, p) => rpc('firmar_contrato_empresa', { p_id: id, p });
+export const firmarContratoCliente = (id, p) => rpc('firmar_contrato_cliente', { p_id: id, p });
+export const anularContrato = (id, motivo) => rpc('anular_contrato', { p_id: id, p_motivo: motivo });
+
+/** Envía al email de la cuenta un código de un solo uso (plantilla "Magic Link" de Supabase con {{ .Token }}). */
+export async function pedirCodigoFirma(email) {
+  chk(await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } }));
+}
+/** Verifica el código: renueva la sesión y deja constancia (en el token) de que se confirmó por email recién. */
+export async function verificarCodigoFirma(email, codigo) {
+  const { error } = await supabase.auth.verifyOtp({ email, token: codigo.replace(/\D/g, ''), type: 'email' });
+  if (error) throw new ApiError(400, /expired|invalid|otp/i.test(error.message) ? 'El código no es correcto o venció. Pedí uno nuevo.' : traducir(error.message));
+}
+
+/** Arma y descarga el PDF firmado: el original (sin cambios en su contenido) + la hoja de constancia de firmas. */
+export async function descargarContratoFirmado(c) {
+  const { bytes } = await bajarContrato(c);
+  const { armarPdfFirmado } = await import('./constancia.js');
+  const salida = await armarPdfFirmado(bytes, c);
+  const nombre = `${(c.titulo || 'contrato').replace(/[^\p{L}\p{N}]+/gu, '_')}_${c.estado === 'firmado' ? 'firmado' : 'firma_parcial'}.pdf`;
+  const url = URL.createObjectURL(new Blob([salida], { type: 'application/pdf' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

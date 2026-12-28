@@ -75,6 +75,7 @@ export default function ObraLayout() {
           <NavLink to="diario">Diario</NavLink>
           <NavLink to="fotos">Fotos</NavLink>
           <NavLink to="documentos">Documentos</NavLink>
+          <NavLink to="contratos">Contratos</NavLink>
           <NavLink to="reclamos">Reclamos{pend.reclamos > 0 && <span className="badge">{pend.reclamos}</span>}</NavLink>
           <NavLink to="cliente">Vista del cliente</NavLink>
           {user.rol === 'admin' && <NavLink to="configuracion">Configuración</NavLink>}

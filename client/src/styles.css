@@ -653,3 +653,12 @@ button.cal-dia:hover { border-color: var(--navy-2); }
 .clave-ver { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--gris); cursor: pointer; }
 .clave-ver:hover, .clave-ver:focus-visible { color: var(--ink); background: var(--fondo); }
 .clave-ver[aria-pressed="true"] { color: var(--navy); }
+
+/* ── Contratos con firma ── */
+.contratos li { padding: 12px 14px 0; }
+.contratos li.anulado { opacity: .7; }
+.contrato-cab { display: flex; gap: 12px; align-items: flex-start; }
+.contratos .doc-acciones { padding: 8px 0 12px 42px; flex-wrap: wrap; }
+.firma-panel { display: flex; flex-direction: column; gap: 6px; }
+.firma-lienzo { width: 100%; aspect-ratio: 3 / 1; background: #fff; border: 1.5px dashed var(--navy); border-radius: 10px; touch-action: none; cursor: crosshair; }
+.aviso-firma { margin-bottom: 12px; }
